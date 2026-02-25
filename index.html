@@ -1,0 +1,950 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Castle Events - Page Inventory</title>
+  <style>
+    :root {
+      --bg-1: #f4f8fb;
+      --bg-2: #e7f1f8;
+      --ink: #102a43;
+      --muted: #4a6177;
+      --line: #cfdbe7;
+      --surface: #ffffff;
+      --accent: #117a8b;
+      --accent-soft: #d6eef1;
+      --warn: #d96b00;
+      --warn-soft: #fff1e1;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: "Avenir Next", "Gill Sans", "Segoe UI", sans-serif;
+      color: var(--ink);
+      background: radial-gradient(circle at 15% 10%, #ffffff 0%, var(--bg-1) 42%, var(--bg-2) 100%);
+      line-height: 1.45;
+    }
+
+    .shell {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 28px 18px 46px;
+    }
+
+    .hero {
+      background: linear-gradient(130deg, #0e5560 0%, #117a8b 48%, #2f9fb0 100%);
+      color: #fff;
+      padding: 22px 22px 18px;
+      border-radius: 16px;
+      box-shadow: 0 10px 30px rgba(16, 42, 67, 0.16);
+    }
+
+    .hero h1 {
+      margin: 0 0 6px;
+      font-size: 1.6rem;
+      letter-spacing: 0.2px;
+    }
+
+    .hero p {
+      margin: 0;
+      opacity: 0.94;
+    }
+
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(130px, 1fr));
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .card {
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      border-radius: 10px;
+      padding: 10px 12px;
+      min-height: 76px;
+      backdrop-filter: blur(3px);
+    }
+
+    .card strong {
+      display: block;
+      font-size: 1.32rem;
+      line-height: 1.1;
+      margin-bottom: 4px;
+    }
+
+    .card span {
+      font-size: 0.84rem;
+      opacity: 0.9;
+    }
+
+    section {
+      margin-top: 18px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 16px;
+      box-shadow: 0 6px 22px rgba(16, 42, 67, 0.06);
+    }
+
+    h2 {
+      margin: 0 0 8px;
+      font-size: 1.1rem;
+    }
+
+    .sub {
+      margin: 0 0 12px;
+      color: var(--muted);
+      font-size: 0.93rem;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      border: 1px solid var(--line);
+      background: #f8fbfe;
+      margin-right: 6px;
+      white-space: nowrap;
+    }
+
+    .search-wrap {
+      margin-bottom: 10px;
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .search-wrap input {
+      width: min(460px, 100%);
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      font: inherit;
+    }
+
+    .search-wrap .hint {
+      color: var(--muted);
+      font-size: 0.86rem;
+    }
+
+    .table-wrap {
+      overflow: auto;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 760px;
+      background: #fff;
+    }
+
+    thead {
+      background: #f0f6fb;
+      position: sticky;
+      top: 0;
+      z-index: 1;
+    }
+
+    th, td {
+      text-align: left;
+      vertical-align: top;
+      padding: 8px 10px;
+      border-bottom: 1px solid #e6eef5;
+      font-size: 0.86rem;
+    }
+
+    th {
+      font-size: 0.78rem;
+      letter-spacing: 0.2px;
+      text-transform: uppercase;
+      color: #35536f;
+    }
+
+    tbody tr:hover {
+      background: #f8fcff;
+    }
+
+    .access-public { background: var(--accent-soft); border-color: #9ad7df; }
+    .access-auth { background: var(--warn-soft); border-color: #f2c58e; }
+    .access-mixed { background: #eef2ff; border-color: #c4d0f8; }
+
+    code {
+      font-family: "JetBrains Mono", "Menlo", "Consolas", monospace;
+      font-size: 0.8rem;
+      background: #f3f8fc;
+      border: 1px solid #e1ebf4;
+      border-radius: 5px;
+      padding: 1px 5px;
+      white-space: nowrap;
+    }
+
+    .footnote {
+      margin-top: 10px;
+      color: var(--muted);
+      font-size: 0.82rem;
+    }
+
+    .track-cell {
+      text-align: center;
+      width: 64px;
+    }
+
+    .track-input {
+      width: 16px;
+      height: 16px;
+      cursor: pointer;
+      accent-color: var(--accent);
+    }
+
+    .track-stats {
+      margin: 4px 0 12px;
+      color: var(--muted);
+      font-size: 0.86rem;
+    }
+
+    .report-actions {
+      margin-top: 12px;
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      border: 1px solid #0f6978;
+      background: #117a8b;
+      color: #fff;
+      padding: 8px 12px;
+      border-radius: 8px;
+      font: inherit;
+      font-size: 0.88rem;
+      cursor: pointer;
+    }
+
+    .btn:hover {
+      background: #0f6978;
+    }
+
+    @media (max-width: 980px) {
+      .cards { grid-template-columns: repeat(2, minmax(140px, 1fr)); }
+      .hero h1 { font-size: 1.3rem; }
+    }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <header class="hero">
+      <h1>Castle Events Page Inventory</h1>
+      <p>Snapshot generated from active CodeIgniter routes, frontend controllers, and admin controllers. Generated on 2026-02-25 11:56:36.</p>
+      <div class="cards">
+        <div class="card"><strong>42</strong><span>User route patterns in <code>routes.php</code> that render pages</span></div>
+        <div class="card"><strong>36</strong><span>Unique user-facing page templates</span></div>
+        <div class="card"><strong>132</strong><span>Admin controller actions rendering pages</span></div>
+        <div class="card"><strong>130</strong><span>Unique admin page templates</span></div>
+        <div class="card"><strong>166</strong><span>Total browser page templates (user + admin)</span></div>
+      </div>
+      <div class="report-actions">
+        <button id="downloadPdfBtn" class="btn" type="button">Download PDF (Implemented vs Remaining)</button>
+      </div>
+    </header>
+
+    <section>
+      <h2>User Frontend Pages</h2>
+      <p class="sub">This list is grouped by unique frontend template. Routes column includes aliases from <code>application/config/routes.php</code>. Access is inferred from controller intent.</p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>S.No.</th>
+              <th>Done</th>
+              <th>Template</th>
+              <th>Route Patterns</th>
+              <th>Controller Method</th>
+              <th>Access</th>
+              <th>Page Purpose</th>
+            </tr>
+          </thead>
+          <tbody id="userTableBody">
+            <tr><td><code>404.php</code></td><td><code>404 fallback</code></td><td><code>home/not_found</code></td><td><span class="badge access-public">Public</span></td><td>Not found / invalid route page.</td></tr>
+            <tr><td><code>add_card.php</code></td><td><code>/add_card</code><br><code>/add_card/(:any)</code></td><td><code>add_card/index</code></td><td><span class="badge access-auth">Authenticated</span></td><td>Card addition flow entry page.</td></tr>
+            <tr><td><code>allparties.php</code></td><td><code>/all-parties</code></td><td><code>parties/allparties</code></td><td><span class="badge access-public">Public</span></td><td>Listing page of all parties/events.</td></tr>
+            <tr><td><code>blocked_user_list.php</code></td><td><code>/blocked-user-list</code></td><td><code>profile/blocked_user_list</code></td><td><span class="badge access-auth">Authenticated</span></td><td>Blocked users management page.</td></tr>
+            <tr><td><code>blog_details.php</code></td><td><code>/news-details/(:any)</code></td><td><code>home/news_details</code></td><td><span class="badge access-public">Public</span></td><td>News/blog article detail page.</td></tr>
+            <tr><td><code>blog_list.php</code></td><td><code>/newss</code><br><code>/newss/(:any)</code></td><td><code>home/news</code></td><td><span class="badge access-public">Public</span></td><td>News/blog listing page.</td></tr>
+            <tr><td><code>change.php</code></td><td><code>/change</code><br><code>/change/(:any)</code></td><td><code>profile/change</code></td><td><span class="badge access-auth">Authenticated</span></td><td>Credential/security change screen.</td></tr>
+            <tr><td><code>checkin.php</code></td><td><code>/checkin/(:any)/(:any)</code></td><td><code>checkin/details</code></td><td><span class="badge access-mixed">Mixed</span></td><td>Event check-in and payment flow screen.</td></tr>
+            <tr><td><code>cms.php</code></td><td><code>/events/(:any)</code></td><td><code>home/page</code></td><td><span class="badge access-public">Public</span></td><td>Event/CMS content by slug (dynamic event pages).</td></tr>
+            <tr><td><code>contacts.php</code></td><td><code>/contacts</code><br><code>/contacts/(:any)</code></td><td><code>profile/contacts</code></td><td><span class="badge access-auth">Authenticated</span></td><td>Saved contacts/connection list.</td></tr>
+            <tr><td><code>edit_profile.php</code></td><td><code>/setting</code><br><code>/settings</code></td><td><code>profile/settings</code></td><td><span class="badge access-auth">Authenticated</span></td><td>Profile settings and account updates.</td></tr>
+            <tr><td><code>index.php</code></td><td><code>/</code></td><td><code>home/index</code></td><td><span class="badge access-public">Public</span></td><td>Homepage and landing content.</td></tr>
+            <tr><td><code>invoice.php</code></td><td><code>/invoice</code></td><td><code>profile/invoice</code></td><td><span class="badge access-auth">Authenticated</span></td><td>Invoice history/details for user orders.</td></tr>
+            <tr><td><code>jobs.php</code></td><td><code>/job</code></td><td><code>jobs/index</code></td><td><span class="badge access-public">Public</span></td><td>Jobs/careers listing page.</td></tr>
+            <tr><td><code>media.php</code></td><td><code>/media</code></td><td><code>home/media</code></td><td><span class="badge access-public">Public</span></td><td>Media gallery or updates page.</td></tr>
+            <tr><td><code>members.php</code></td><td><code>/members</code><br><code>/members/(:any)</code></td><td><code>profile/members</code></td><td><span class="badge access-auth">Authenticated</span></td><td>Member directory and browsing page.</td></tr>
+            <tr><td><code>messages.php</code></td><td><code>/messages</code><br><code>/messages/(:any)</code></td><td><code>profile/messages</code></td><td><span class="badge access-auth">Authenticated</span></td><td>Private messaging inbox/threads.</td></tr>
+            <tr><td><code>new_card_add.php</code></td><td><code>/new-card-add</code></td><td><code>profile/newcardadd</code></td><td><span class="badge access-auth">Authenticated</span></td><td>Add a new stored payment card.</td></tr>
+            <tr><td><code>news_blog.php</code></td><td><code>/news-blog</code></td><td><code>home/news_blog</code></td><td><span class="badge access-public">Public</span></td><td>Secondary news/blog listing variant.</td></tr>
+            <tr><td><code>news_blog_details.php</code></td><td><code>/news-blog-details/(:any)</code></td><td><code>home/news_blog_details</code></td><td><span class="badge access-public">Public</span></td><td>Secondary news/blog detail variant.</td></tr>
+            <tr><td><code>other_profile.php</code></td><td><code>/profil/(:any)</code></td><td><code>profile/other</code></td><td><span class="badge access-mixed">Mixed</span></td><td>View another member profile.</td></tr>
+            <tr><td><code>participartion.php</code></td><td><code>/participation</code></td><td><code>profile/participation</code></td><td><span class="badge access-auth">Authenticated</span></td><td>Participation status and related details.</td></tr>
+            <tr><td><code>parties.php</code></td><td><code>/parties/(:any)</code></td><td><code>parties/details</code></td><td><span class="badge access-public">Public</span></td><td>Party detail, reservation and related options.</td></tr>
+            <tr><td><code>pictures.php</code></td><td><code>/pictures</code></td><td><code>profile/pictures</code></td><td><span class="badge access-auth">Authenticated</span></td><td>Picture management/gallery for profile.</td></tr>
+            <tr><td><code>privacy.php</code></td><td><code>/privacypolicy</code></td><td><code>home/privacy</code></td><td><span class="badge access-public">Public</span></td><td>Privacy policy page.</td></tr>
+            <tr><td><code>private_picture_viewers.php</code></td><td><code>/private-picture-viewers</code></td><td><code>profile/private_picture_viewers</code></td><td><span class="badge access-auth">Authenticated</span></td><td>Users allowed to view private pictures.</td></tr>
+            <tr><td><code>profile.php</code></td><td><code>/profile (implicit)</code></td><td><code>profile/index</code></td><td><span class="badge access-auth">Authenticated</span></td><td>Logged-in user profile dashboard.</td></tr>
+            <tr><td><code>reviews.php</code></td><td><code>/reviews/(:any)</code></td><td><code>parties/reviews</code></td><td><span class="badge access-public">Public</span></td><td>User reviews for a selected party/event.</td></tr>
+            <tr><td><code>shop.php</code></td><td><code>/shops</code></td><td><code>home/shop</code></td><td><span class="badge access-public">Public</span></td><td>Public shop/product listing page.</td></tr>
+            <tr><td><code>shopDetails.php</code></td><td><code>/shop-details/(:any)</code></td><td><code>home/shopdetails</code></td><td><span class="badge access-public">Public</span></td><td>Single shop item details page.</td></tr>
+            <tr><td><code>side_events.php</code></td><td><code>/side_events/(:any)</code></td><td><code>parties/side_events</code></td><td><span class="badge access-public">Public</span></td><td>Side-event details and options page.</td></tr>
+            <tr><td><code>sitemap.php</code></td><td><code>/sitemaps</code></td><td><code>home/sitemap</code></td><td><span class="badge access-public">Public</span></td><td>Site map page for navigation/SEO.</td></tr>
+            <tr><td><code>success.php</code></td><td><code>/success</code></td><td><code>profile/success</code></td><td><span class="badge access-auth">Authenticated</span></td><td>Post-payment or successful action confirmation.</td></tr>
+            <tr><td><code>survey.php</code></td><td><code>/survey</code></td><td><code>survey/index</code></td><td><span class="badge access-public">Public</span></td><td>Survey form page.</td></tr>
+            <tr><td><code>terms.php</code></td><td><code>/terms</code></td><td><code>home/terms</code></td><td><span class="badge access-public">Public</span></td><td>Terms and conditions page.</td></tr>
+            <tr><td><code>testimonial.php</code></td><td><code>/testimonials</code></td><td><code>home/testimonials</code></td><td><span class="badge access-public">Public</span></td><td>Testimonials showcase page.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="track-stats"><strong id="userImplementedCount">0</strong> / <strong id="userTotalCount">0</strong> user pages marked as implemented.</p>
+      <p class="footnote">Notes: API-style routes (for example booking, payment callbacks, or comment endpoints) are intentionally excluded because they do not render full browser pages.</p>
+    </section>
+
+    <section>
+      <h2>Admin Modules (Template Count)</h2>
+      <p class="sub">Counts below are based on unique admin templates referenced by active admin controllers.</p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>S.No.</th>
+              <th>Admin Module</th>
+              <th>Templates</th>
+            </tr>
+          </thead>
+          <tbody id="adminModuleBody">
+            <tr><td><code>users</code></td><td>22</td></tr>
+            <tr><td><code>events</code></td><td>16</td></tr>
+            <tr><td><code>blog_details</code></td><td>10</td></tr>
+            <tr><td><code>language</code></td><td>10</td></tr>
+            <tr><td><code>cms</code></td><td>7</td></tr>
+            <tr><td><code>log</code></td><td>6</td></tr>
+            <tr><td><code>orders</code></td><td>6</td></tr>
+            <tr><td><code>root (dashboard/login/overview pages)</code></td><td>5</td></tr>
+            <tr><td><code>administrator</code></td><td>3</td></tr>
+            <tr><td><code>adverts</code></td><td>3</td></tr>
+            <tr><td><code>articles</code></td><td>3</td></tr>
+            <tr><td><code>blog</code></td><td>3</td></tr>
+            <tr><td><code>checkin_steps</code></td><td>3</td></tr>
+            <tr><td><code>communicator</code></td><td>3</td></tr>
+            <tr><td><code>location</code></td><td>3</td></tr>
+            <tr><td><code>shop</code></td><td>3</td></tr>
+            <tr><td><code>shop_articles</code></td><td>3</td></tr>
+            <tr><td><code>side_events</code></td><td>3</td></tr>
+            <tr><td><code>email_content</code></td><td>2</td></tr>
+            <tr><td><code>hotshot</code></td><td>2</td></tr>
+            <tr><td><code>page_meta</code></td><td>2</td></tr>
+            <tr><td><code>pin_text</code></td><td>2</td></tr>
+            <tr><td><code>profile_text</code></td><td>2</td></tr>
+            <tr><td><code>settings</code></td><td>2</td></tr>
+            <tr><td><code>testimonials</code></td><td>2</td></tr>
+            <tr><td><code>blacklist</code></td><td>1</td></tr>
+            <tr><td><code>export</code></td><td>1</td></tr>
+            <tr><td><code>message</code></td><td>1</td></tr>
+            <tr><td><code>party_comments</code></td><td>1</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section>
+      <h2>Admin Page Actions</h2>
+      <p class="sub">Each row maps an admin URL action to the template loaded in the browser. Use search to filter by URL, controller, method, module, or template.</p>
+      <div class="search-wrap">
+        <input id="adminSearch" type="search" placeholder="Filter admin pages (e.g. users, orders, dashboard, language)">
+        <span class="hint"><span id="adminImplementedCount">0</span> / <span id="adminImplementedTotalCount">0</span> marked implemented | <span id="adminVisibleCount">0</span> / <span id="adminTotalCount">0</span> rows visible</span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>S.No.</th>
+              <th>Done</th>
+              <th>URL</th>
+              <th>Controller::Method</th>
+              <th>Template</th>
+              <th>Module</th>
+            </tr>
+          </thead>
+          <tbody id="adminTableBody">
+            <tr><td><code>/admin/activity/add</code></td><td><code>Activity::add</code></td><td><code>admin/users/activity.php</code></td><td><span class="badge">users</span></td></tr>
+            <tr><td><code>/admin/activity</code></td><td><code>Activity::index</code></td><td><code>admin/users/activity_list.php</code></td><td><span class="badge">users</span></td></tr>
+            <tr><td><code>/admin/administrator/add</code></td><td><code>Administrator::add</code></td><td><code>admin/administrator/add.php</code></td><td><span class="badge">administrator</span></td></tr>
+            <tr><td><code>/admin/administrator</code></td><td><code>Administrator::index</code></td><td><code>admin/administrator/list.php</code></td><td><span class="badge">administrator</span></td></tr>
+            <tr><td><code>/admin/administrator/permission</code></td><td><code>Administrator::permission</code></td><td><code>admin/administrator/permission.php</code></td><td><span class="badge">administrator</span></td></tr>
+            <tr><td><code>/admin/advertisement/add</code></td><td><code>Advertisement::add</code></td><td><code>admin/adverts/add.php</code></td><td><span class="badge">adverts</span></td></tr>
+            <tr><td><code>/admin/advertisement/edit</code></td><td><code>Advertisement::edit</code></td><td><code>admin/adverts/edit.php</code></td><td><span class="badge">adverts</span></td></tr>
+            <tr><td><code>/admin/advertisement</code></td><td><code>Advertisement::index</code></td><td><code>admin/adverts/list.php</code></td><td><span class="badge">adverts</span></td></tr>
+            <tr><td><code>/admin/best_users</code></td><td><code>Best_users::index</code></td><td><code>admin/users/best_users_list.php</code></td><td><span class="badge">users</span></td></tr>
+            <tr><td><code>/admin/blacklist</code></td><td><code>Blacklist::index</code></td><td><code>admin/blacklist/list.php</code></td><td><span class="badge">blacklist</span></td></tr>
+            <tr><td><code>/admin/blog/add</code></td><td><code>Blog::add</code></td><td><code>admin/blog/add.php</code></td><td><span class="badge">blog</span></td></tr>
+            <tr><td><code>/admin/blog/add_article</code></td><td><code>Blog::add_article</code></td><td><code>admin/articles/add.php</code></td><td><span class="badge">articles</span></td></tr>
+            <tr><td><code>/admin/blog/article</code></td><td><code>Blog::article</code></td><td><code>admin/articles/list.php</code></td><td><span class="badge">articles</span></td></tr>
+            <tr><td><code>/admin/blog/article_edit</code></td><td><code>Blog::article_edit</code></td><td><code>admin/articles/edit.php</code></td><td><span class="badge">articles</span></td></tr>
+            <tr><td><code>/admin/blog/edit</code></td><td><code>Blog::edit</code></td><td><code>admin/blog/edit.php</code></td><td><span class="badge">blog</span></td></tr>
+            <tr><td><code>/admin/blog</code></td><td><code>Blog::index</code></td><td><code>admin/blog/list.php</code></td><td><span class="badge">blog</span></td></tr>
+            <tr><td><code>/admin/blog_article/add_text</code></td><td><code>Blog_article::add_text</code></td><td><code>admin/blog_details/add_text.php</code></td><td><span class="badge">blog_details</span></td></tr>
+            <tr><td><code>/admin/blog_article/article_add</code></td><td><code>Blog_article::article_add</code></td><td><code>admin/blog_details/article_add.php</code></td><td><span class="badge">blog_details</span></td></tr>
+            <tr><td><code>/admin/blog_article/article_edit</code></td><td><code>Blog_article::article_edit</code></td><td><code>admin/blog_details/article_edit.php</code></td><td><span class="badge">blog_details</span></td></tr>
+            <tr><td><code>/admin/blog_article/article_gallery</code></td><td><code>Blog_article::article_gallery</code></td><td><code>admin/blog_details/article_gallery.php</code></td><td><span class="badge">blog_details</span></td></tr>
+            <tr><td><code>/admin/blog_article/category_add</code></td><td><code>Blog_article::category_add</code></td><td><code>admin/blog_details/category_add.php</code></td><td><span class="badge">blog_details</span></td></tr>
+            <tr><td><code>/admin/blog_article/category_edit</code></td><td><code>Blog_article::category_edit</code></td><td><code>admin/blog_details/category_edit.php</code></td><td><span class="badge">blog_details</span></td></tr>
+            <tr><td><code>/admin/blog_article/category_list</code></td><td><code>Blog_article::category_list</code></td><td><code>admin/blog_details/category_list.php</code></td><td><span class="badge">blog_details</span></td></tr>
+            <tr><td><code>/admin/blog_article</code></td><td><code>Blog_article::index</code></td><td><code>admin/blog_details/article_list.php</code></td><td><span class="badge">blog_details</span></td></tr>
+            <tr><td><code>/admin/blog_article/terms</code></td><td><code>Blog_article::terms</code></td><td><code>admin/blog_details/terms.php</code></td><td><span class="badge">blog_details</span></td></tr>
+            <tr><td><code>/admin/blog_article/terms_edit</code></td><td><code>Blog_article::terms_edit</code></td><td><code>admin/blog_details/terms_edit.php</code></td><td><span class="badge">blog_details</span></td></tr>
+            <tr><td><code>/admin/checkin/checkin_steps_add</code></td><td><code>Checkin::checkin_steps_add</code></td><td><code>admin/checkin_steps/checkin_steps_add.php</code></td><td><span class="badge">checkin_steps</span></td></tr>
+            <tr><td><code>/admin/checkin/checkin_steps_edit</code></td><td><code>Checkin::checkin_steps_edit</code></td><td><code>admin/checkin_steps/checkin_steps_edit.php</code></td><td><span class="badge">checkin_steps</span></td></tr>
+            <tr><td><code>/admin/checkin</code></td><td><code>Checkin::index</code></td><td><code>admin/checkin_steps/list.php</code></td><td><span class="badge">checkin_steps</span></td></tr>
+            <tr><td><code>/admin/cms/add</code></td><td><code>Cms::add</code></td><td><code>admin/cms/add.php</code></td><td><span class="badge">cms</span></td></tr>
+            <tr><td><code>/admin/cms/edit</code></td><td><code>Cms::edit</code></td><td><code>admin/cms/edit.php</code></td><td><span class="badge">cms</span></td></tr>
+            <tr><td><code>/admin/cms</code></td><td><code>Cms::index</code></td><td><code>admin/cms/list.php</code></td><td><span class="badge">cms</span></td></tr>
+            <tr><td><code>/admin/cms/privacy</code></td><td><code>Cms::privacy</code></td><td><code>admin/cms/privacylist.php</code></td><td><span class="badge">cms</span></td></tr>
+            <tr><td><code>/admin/cms/privacyedit</code></td><td><code>Cms::privacyedit</code></td><td><code>admin/cms/privacyedit.php</code></td><td><span class="badge">cms</span></td></tr>
+            <tr><td><code>/admin/cms/terms</code></td><td><code>Cms::terms</code></td><td><code>admin/cms/termslist.php</code></td><td><span class="badge">cms</span></td></tr>
+            <tr><td><code>/admin/cms/termsedit</code></td><td><code>Cms::termsedit</code></td><td><code>admin/cms/termsedit.php</code></td><td><span class="badge">cms</span></td></tr>
+            <tr><td><code>/admin/dashboard/allPicture</code></td><td><code>Dashboard::allPicture</code></td><td><code>admin/allPicture.php</code></td><td><span class="badge">root</span></td></tr>
+            <tr><td><code>/admin/dashboard/confirmed_images</code></td><td><code>Dashboard::confirmed_images</code></td><td><code>admin/confirmed_images.php</code></td><td><span class="badge">root</span></td></tr>
+            <tr><td><code>/admin/dashboard/freeuser</code></td><td><code>Dashboard::freeuser</code></td><td><code>admin/freeuser.php</code></td><td><span class="badge">root</span></td></tr>
+            <tr><td><code>/admin/dashboard</code></td><td><code>Dashboard::index</code></td><td><code>admin/dashboard.php</code></td><td><span class="badge">root</span></td></tr>
+            <tr><td><code>/admin/discount_users</code></td><td><code>Discount_users::index</code></td><td><code>admin/users/discounted_users.php</code></td><td><span class="badge">users</span></td></tr>
+            <tr><td><code>/admin/email_activity</code></td><td><code>Email_activity::index</code></td><td><code>admin/log/email_activity.php</code></td><td><span class="badge">log</span></td></tr>
+            <tr><td><code>/admin/email_content</code></td><td><code>Email_content::index</code></td><td><code>admin/email_content/list.php</code></td><td><span class="badge">email_content</span></td></tr>
+            <tr><td><code>/admin/email_content/view</code></td><td><code>Email_content::view</code></td><td><code>admin/email_content/view.php</code></td><td><span class="badge">email_content</span></td></tr>
+            <tr><td><code>/admin/event/add</code></td><td><code>Event::add</code></td><td><code>admin/events/add.php</code></td><td><span class="badge">events</span></td></tr>
+            <tr><td><code>/admin/event/edit</code></td><td><code>Event::edit</code></td><td><code>admin/events/edit.php</code></td><td><span class="badge">events</span></td></tr>
+            <tr><td><code>/admin/event/entry_add</code></td><td><code>Event::entry_add</code></td><td><code>admin/events/entry_add.php</code></td><td><span class="badge">events</span></td></tr>
+            <tr><td><code>/admin/event/entry_edit</code></td><td><code>Event::entry_edit</code></td><td><code>admin/events/entry_edit.php</code></td><td><span class="badge">events</span></td></tr>
+            <tr><td><code>/admin/event/entrylist</code></td><td><code>Event::entrylist</code></td><td><code>admin/events/entrylist.php</code></td><td><span class="badge">events</span></td></tr>
+            <tr><td><code>/admin/event/extraNight_add</code></td><td><code>Event::extraNight_add</code></td><td><code>admin/events/extraNight_add.php</code></td><td><span class="badge">events</span></td></tr>
+            <tr><td><code>/admin/event/extraNight_edit</code></td><td><code>Event::extraNight_edit</code></td><td><code>admin/events/extraNight_edit.php</code></td><td><span class="badge">events</span></td></tr>
+            <tr><td><code>/admin/event/extraNightlist</code></td><td><code>Event::extraNightlist</code></td><td><code>admin/events/extraNightlist.php</code></td><td><span class="badge">events</span></td></tr>
+            <tr><td><code>/admin/event/guestlist</code></td><td><code>Event::guestlist</code></td><td><code>admin/events/guestlist.php</code></td><td><span class="badge">events</span></td></tr>
+            <tr><td><code>/admin/event</code></td><td><code>Event::index</code></td><td><code>admin/events/list.php</code></td><td><span class="badge">events</span></td></tr>
+            <tr><td><code>/admin/event/limousine_add</code></td><td><code>Event::limousine_add</code></td><td><code>admin/events/limousine_add.php</code></td><td><span class="badge">events</span></td></tr>
+            <tr><td><code>/admin/event/limousine_edit</code></td><td><code>Event::limousine_edit</code></td><td><code>admin/events/limousine_edit.php</code></td><td><span class="badge">events</span></td></tr>
+            <tr><td><code>/admin/event/limousinelist</code></td><td><code>Event::limousinelist</code></td><td><code>admin/events/limousinelist.php</code></td><td><span class="badge">events</span></td></tr>
+            <tr><td><code>/admin/event/location_add</code></td><td><code>Event::location_add</code></td><td><code>admin/location/add.php</code></td><td><span class="badge">location</span></td></tr>
+            <tr><td><code>/admin/event/location_edit</code></td><td><code>Event::location_edit</code></td><td><code>admin/location/edit.php</code></td><td><span class="badge">location</span></td></tr>
+            <tr><td><code>/admin/event/locationlist</code></td><td><code>Event::locationlist</code></td><td><code>admin/location/list.php</code></td><td><span class="badge">location</span></td></tr>
+            <tr><td><code>/admin/event/room_add</code></td><td><code>Event::room_add</code></td><td><code>admin/events/room_add.php</code></td><td><span class="badge">events</span></td></tr>
+            <tr><td><code>/admin/event/room_edit</code></td><td><code>Event::room_edit</code></td><td><code>admin/events/room_edit.php</code></td><td><span class="badge">events</span></td></tr>
+            <tr><td><code>/admin/event/roomlist</code></td><td><code>Event::roomlist</code></td><td><code>admin/events/roomlist.php</code></td><td><span class="badge">events</span></td></tr>
+            <tr><td><code>/admin/export</code></td><td><code>Export::index</code></td><td><code>admin/export/index.php</code></td><td><span class="badge">export</span></td></tr>
+            <tr><td><code>/admin/hotshot</code></td><td><code>Hotshot::index</code></td><td><code>admin/hotshot/list.php</code></td><td><span class="badge">hotshot</span></td></tr>
+            <tr><td><code>/admin/hotshot/picture</code></td><td><code>Hotshot::picture</code></td><td><code>admin/hotshot/picture.php</code></td><td><span class="badge">hotshot</span></td></tr>
+            <tr><td><code>/admin/language/add</code></td><td><code>Language::add</code></td><td><code>admin/language/add.php</code></td><td><span class="badge">language</span></td></tr>
+            <tr><td><code>/admin/language/edit</code></td><td><code>Language::edit</code></td><td><code>admin/language/edit.php</code></td><td><span class="badge">language</span></td></tr>
+            <tr><td><code>/admin/language/email_text</code></td><td><code>Language::email_text</code></td><td><code>admin/language/email_text.php</code></td><td><span class="badge">language</span></td></tr>
+            <tr><td><code>/admin/language/email_translation</code></td><td><code>Language::email_translation</code></td><td><code>admin/language/email_translation.php</code></td><td><span class="badge">language</span></td></tr>
+            <tr><td><code>/admin/language/full_text</code></td><td><code>Language::full_text</code></td><td><code>admin/language/full_text.php</code></td><td><span class="badge">language</span></td></tr>
+            <tr><td><code>/admin/language</code></td><td><code>Language::index</code></td><td><code>admin/language/list.php</code></td><td><span class="badge">language</span></td></tr>
+            <tr><td><code>/admin/language/meta_translation</code></td><td><code>Language::meta_translation</code></td><td><code>admin/language/meta_translation.php</code></td><td><span class="badge">language</span></td></tr>
+            <tr><td><code>/admin/language/required</code></td><td><code>Language::required</code></td><td><code>admin/language/required.php</code></td><td><span class="badge">language</span></td></tr>
+            <tr><td><code>/admin/language/translation</code></td><td><code>Language::translation</code></td><td><code>admin/language/translation.php</code></td><td><span class="badge">language</span></td></tr>
+            <tr><td><code>/admin/language/translations</code></td><td><code>Language::translations</code></td><td><code>admin/language/translations.php</code></td><td><span class="badge">language</span></td></tr>
+            <tr><td><code>/admin/latest_order</code></td><td><code>Latest_order::index</code></td><td><code>admin/orders/last_3_month_order.php</code></td><td><span class="badge">orders</span></td></tr>
+            <tr><td><code>/admin/log/activity</code></td><td><code>Log::activity</code></td><td><code>admin/log/activitylist.php</code></td><td><span class="badge">log</span></td></tr>
+            <tr><td><code>/admin/log/alllist</code></td><td><code>Log::alllist</code></td><td><code>admin/log/alllist.php</code></td><td><span class="badge">log</span></td></tr>
+            <tr><td><code>/admin/log</code></td><td><code>Log::index</code></td><td><code>admin/log/list.php</code></td><td><span class="badge">log</span></td></tr>
+            <tr><td><code>/admin/log/userlog</code></td><td><code>Log::userlog</code></td><td><code>admin/log/userlog.php</code></td><td><span class="badge">log</span></td></tr>
+            <tr><td><code>/admin/log/vat_users</code></td><td><code>Log::vat_users</code></td><td><code>admin/log/vat_users.php</code></td><td><span class="badge">log</span></td></tr>
+            <tr><td><code>/admin/login</code></td><td><code>Login::index</code></td><td><code>admin/login.php</code></td><td><span class="badge">root</span></td></tr>
+            <tr><td><code>/admin/message/alllist</code></td><td><code>Message::alllist</code></td><td><code>admin/message/list.php</code></td><td><span class="badge">message</span></td></tr>
+            <tr><td><code>/admin/message/communicator</code></td><td><code>Message::communicator</code></td><td><code>admin/communicator/list.php</code></td><td><span class="badge">communicator</span></td></tr>
+            <tr><td><code>/admin/message/communicator_details</code></td><td><code>Message::communicator_details</code></td><td><code>admin/communicator/details.php</code></td><td><span class="badge">communicator</span></td></tr>
+            <tr><td><code>/admin/message/send</code></td><td><code>Message::send</code></td><td><code>admin/communicator/send.php</code></td><td><span class="badge">communicator</span></td></tr>
+            <tr><td><code>/admin/newsletterlog/alllist</code></td><td><code>Newsletterlog::alllist</code></td><td><code>admin/users/newletterlog.php</code></td><td><span class="badge">users</span></td></tr>
+            <tr><td><code>/admin/newsletterlog/alllists</code></td><td><code>Newsletterlog::alllists</code></td><td><code>admin/users/newletterlogs.php</code></td><td><span class="badge">users</span></td></tr>
+            <tr><td><code>/admin/order/change_membership</code></td><td><code>Order::change_membership</code></td><td><code>admin/orders/change_membership.php</code></td><td><span class="badge">orders</span></td></tr>
+            <tr><td><code>/admin/order</code></td><td><code>Order::index</code></td><td><code>admin/orders/list.php</code></td><td><span class="badge">orders</span></td></tr>
+            <tr><td><code>/admin/order/shop_article_add</code></td><td><code>Order::shop_article_add</code></td><td><code>admin/shop_articles/add.php</code></td><td><span class="badge">shop_articles</span></td></tr>
+            <tr><td><code>/admin/order/shop_article_edit</code></td><td><code>Order::shop_article_edit</code></td><td><code>admin/shop_articles/edit.php</code></td><td><span class="badge">shop_articles</span></td></tr>
+            <tr><td><code>/admin/order/shop_articles</code></td><td><code>Order::shop_articles</code></td><td><code>admin/shop_articles/list.php</code></td><td><span class="badge">shop_articles</span></td></tr>
+            <tr><td><code>/admin/order/unpaid_invoices</code></td><td><code>Order::unpaid_invoices</code></td><td><code>admin/orders/unpaid_invoices.php</code></td><td><span class="badge">orders</span></td></tr>
+            <tr><td><code>/admin/order/upcoming_membership</code></td><td><code>Order::upcoming_membership</code></td><td><code>admin/orders/upcominglist.php</code></td><td><span class="badge">orders</span></td></tr>
+            <tr><td><code>/admin/order/view</code></td><td><code>Order::view</code></td><td><code>admin/orders/view.php</code></td><td><span class="badge">orders</span></td></tr>
+            <tr><td><code>/admin/page_meta/edit</code></td><td><code>Page_meta::edit</code></td><td><code>admin/page_meta/edit.php</code></td><td><span class="badge">page_meta</span></td></tr>
+            <tr><td><code>/admin/page_meta</code></td><td><code>Page_meta::index</code></td><td><code>admin/page_meta/list.php</code></td><td><span class="badge">page_meta</span></td></tr>
+            <tr><td><code>/admin/party_comments</code></td><td><code>Party_comments::index</code></td><td><code>admin/party_comments/list.php</code></td><td><span class="badge">party_comments</span></td></tr>
+            <tr><td><code>/admin/profile_text/edit</code></td><td><code>Profile_text::edit</code></td><td><code>admin/profile_text/edit.php</code></td><td><span class="badge">profile_text</span></td></tr>
+            <tr><td><code>/admin/profile_text/list</code></td><td><code>Profile_text::list</code></td><td><code>admin/profile_text/list.php</code></td><td><span class="badge">profile_text</span></td></tr>
+            <tr><td><code>/admin/settings/edit</code></td><td><code>Settings::edit</code></td><td><code>admin/settings/edit.php</code></td><td><span class="badge">settings</span></td></tr>
+            <tr><td><code>/admin/settings</code></td><td><code>Settings::index</code></td><td><code>admin/settings/list.php</code></td><td><span class="badge">settings</span></td></tr>
+            <tr><td><code>/admin/shop/add</code></td><td><code>Shop::add</code></td><td><code>admin/shop/add.php</code></td><td><span class="badge">shop</span></td></tr>
+            <tr><td><code>/admin/shop/edit</code></td><td><code>Shop::edit</code></td><td><code>admin/shop/edit.php</code></td><td><span class="badge">shop</span></td></tr>
+            <tr><td><code>/admin/shop</code></td><td><code>Shop::index</code></td><td><code>admin/shop/list.php</code></td><td><span class="badge">shop</span></td></tr>
+            <tr><td><code>/admin/side_event/add</code></td><td><code>Side_event::add</code></td><td><code>admin/side_events/add.php</code></td><td><span class="badge">side_events</span></td></tr>
+            <tr><td><code>/admin/side_event/edit</code></td><td><code>Side_event::edit</code></td><td><code>admin/side_events/edit.php</code></td><td><span class="badge">side_events</span></td></tr>
+            <tr><td><code>/admin/side_event</code></td><td><code>Side_event::index</code></td><td><code>admin/side_events/list.php</code></td><td><span class="badge">side_events</span></td></tr>
+            <tr><td><code>/admin/testimonial/edit</code></td><td><code>Testimonial::edit</code></td><td><code>admin/testimonials/edit.php</code></td><td><span class="badge">testimonials</span></td></tr>
+            <tr><td><code>/admin/testimonial</code></td><td><code>Testimonial::index</code></td><td><code>admin/testimonials/list.php</code></td><td><span class="badge">testimonials</span></td></tr>
+            <tr><td><code>/admin/unpaid_users</code></td><td><code>Unpaid_users::index</code></td><td><code>admin/users/unpaid_users.php</code></td><td><span class="badge">users</span></td></tr>
+            <tr><td><code>/admin/users/activity_to_premium</code></td><td><code>Users::activity_to_premium</code></td><td><code>admin/users/activity_to_premium.php</code></td><td><span class="badge">users</span></td></tr>
+            <tr><td><code>/admin/users/add</code></td><td><code>Users::add</code></td><td><code>admin/users/add.php</code></td><td><span class="badge">users</span></td></tr>
+            <tr><td><code>/admin/users/add_membership</code></td><td><code>Users::add_membership</code></td><td><code>admin/users/add_membership.php</code></td><td><span class="badge">users</span></td></tr>
+            <tr><td><code>/admin/users/alllist</code></td><td><code>Users::alllist</code></td><td><code>admin/users/list.php</code></td><td><span class="badge">users</span></td></tr>
+            <tr><td><code>/admin/users/blockedusers</code></td><td><code>Users::blockedusers</code></td><td><code>admin/users/blockedusers.php</code></td><td><span class="badge">users</span></td></tr>
+            <tr><td><code>/admin/users/contactlist</code></td><td><code>Users::contactlist</code></td><td><code>admin/users/contactlist.php</code></td><td><span class="badge">users</span></td></tr>
+            <tr><td><code>/admin/users/deletelist</code></td><td><code>Users::deletelist</code></td><td><code>admin/users/deletelist.php</code></td><td><span class="badge">users</span></td></tr>
+            <tr><td><code>/admin/users/direct_message</code></td><td><code>Users::direct_message</code></td><td><code>admin/users/direct_message.php</code></td><td><span class="badge">users</span></td></tr>
+            <tr><td><code>/admin/users/edit</code></td><td><code>Users::edit</code></td><td><code>admin/users/edit.php</code></td><td><span class="badge">users</span></td></tr>
+            <tr><td><code>/admin/users/expiredusers</code></td><td><code>Users::expiredusers</code></td><td><code>admin/users/expiredlist.php</code></td><td><span class="badge">users</span></td></tr>
+            <tr><td><code>/admin/users/free_users</code></td><td><code>Users::free_users</code></td><td><code>admin/users/free_members.php</code></td><td><span class="badge">users</span></td></tr>
+            <tr><td><code>/admin/users/having_delete_user</code></td><td><code>Users::having_delete_user</code></td><td><code>admin/users/having_delete_user.php</code></td><td><span class="badge">users</span></td></tr>
+            <tr><td><code>/admin/users/paidlist</code></td><td><code>Users::paidlist</code></td><td><code>admin/users/paidlist.php</code></td><td><span class="badge">users</span></td></tr>
+            <tr><td><code>/admin/users/pin_text</code></td><td><code>Users::pin_text</code></td><td><code>admin/pin_text/list.php</code></td><td><span class="badge">pin_text</span></td></tr>
+            <tr><td><code>/admin/users/pinedit</code></td><td><code>Users::pinedit</code></td><td><code>admin/pin_text/edit.php</code></td><td><span class="badge">pin_text</span></td></tr>
+            <tr><td><code>/admin/users/premiums</code></td><td><code>Users::premiums</code></td><td><code>admin/users/premiums.php</code></td><td><span class="badge">users</span></td></tr>
+            <tr><td><code>/admin/users/profile_text</code></td><td><code>Users::profile_text</code></td><td><code>admin/profile_text/list.php</code></td><td><span class="badge">profile_text</span></td></tr>
+            <tr><td><code>/admin/users/todayexipry</code></td><td><code>Users::todayexipry</code></td><td><code>admin/users/todayexipry.php</code></td><td><span class="badge">users</span></td></tr>
+            <tr><td><code>/admin/users/update</code></td><td><code>Users::update</code></td><td><code>admin/profile_text/edit.php</code></td><td><span class="badge">profile_text</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="footnote">Source files used: <code>application/config/routes.php</code>, active controllers in <code>application/controllers/</code> and <code>application/controllers/admin/</code>, and matching templates in <code>application/views/</code>.</p>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      const TRACK_PREFIX = 'castle-pages-implemented:';
+
+      function normalizeKey(value) {
+        return String(value || '')
+          .trim()
+          .toLowerCase()
+          .replace(/\s+/g, '-')
+          .replace(/[^a-z0-9:/._-]/g, '');
+      }
+
+      function compactText(value) {
+        return String(value || '').replace(/\s+/g, ' ').trim();
+      }
+
+      function toAsciiText(value) {
+        return compactText(value).replace(/[^\x20-\x7E]/g, '?');
+      }
+
+      function readTracked(key) {
+        try {
+          return localStorage.getItem(TRACK_PREFIX + key) === '1';
+        } catch (err) {
+          return false;
+        }
+      }
+
+      function writeTracked(key, checked) {
+        try {
+          if (checked) {
+            localStorage.setItem(TRACK_PREFIX + key, '1');
+          } else {
+            localStorage.removeItem(TRACK_PREFIX + key);
+          }
+        } catch (err) {}
+      }
+
+      function wrapText(text, maxChars) {
+        const words = toAsciiText(text).split(' ');
+        const lines = [];
+        let current = '';
+
+        words.forEach((word) => {
+          if (!word) return;
+          if (!current) {
+            if (word.length <= maxChars) {
+              current = word;
+            } else {
+              for (let i = 0; i < word.length; i += maxChars) {
+                lines.push(word.slice(i, i + maxChars));
+              }
+            }
+            return;
+          }
+
+          const next = `${current} ${word}`;
+          if (next.length <= maxChars) {
+            current = next;
+          } else {
+            lines.push(current);
+            if (word.length <= maxChars) {
+              current = word;
+            } else {
+              for (let i = 0; i < word.length; i += maxChars) {
+                lines.push(word.slice(i, i + maxChars));
+              }
+              current = '';
+            }
+          }
+        });
+
+        if (current) lines.push(current);
+        if (!lines.length) lines.push('');
+        return lines;
+      }
+
+      function escapePdfText(text) {
+        return text
+          .replace(/\\/g, '\\\\')
+          .replace(/\(/g, '\\(')
+          .replace(/\)/g, '\\)');
+      }
+
+      function createSimplePdf(lines) {
+        const pageWidth = 612;
+        const pageHeight = 792;
+        const marginLeft = 42;
+        const topY = 760;
+        const bottomY = 48;
+        const lineHeight = 13;
+        const linesPerPage = Math.max(1, Math.floor((topY - bottomY) / lineHeight));
+
+        const pages = [];
+        for (let i = 0; i < lines.length; i += linesPerPage) {
+          pages.push(lines.slice(i, i + linesPerPage));
+        }
+
+        const objects = [];
+        objects[1] = '<< /Type /Catalog /Pages 2 0 R >>';
+        objects[3] = '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>';
+
+        const pageRefs = [];
+        let nextObj = 4;
+
+        pages.forEach((pageLines) => {
+          const pageObjNum = nextObj;
+          const contentObjNum = nextObj + 1;
+          nextObj += 2;
+
+          const commands = ['BT', '/F1 10 Tf', `${marginLeft} ${topY} Td`];
+          pageLines.forEach((line, idx) => {
+            if (idx > 0) commands.push(`0 -${lineHeight} Td`);
+            commands.push(`(${escapePdfText(line)}) Tj`);
+          });
+          commands.push('ET');
+
+          const stream = commands.join('\n');
+          objects[contentObjNum] = `<< /Length ${stream.length} >>\nstream\n${stream}\nendstream`;
+          objects[pageObjNum] = `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${pageWidth} ${pageHeight}] /Resources << /Font << /F1 3 0 R >> >> /Contents ${contentObjNum} 0 R >>`;
+          pageRefs.push(`${pageObjNum} 0 R`);
+        });
+
+        objects[2] = `<< /Type /Pages /Kids [${pageRefs.join(' ')}] /Count ${pageRefs.length} >>`;
+
+        const maxObj = objects.length - 1;
+        let pdf = '%PDF-1.4\n';
+        const offsets = [0];
+
+        for (let i = 1; i <= maxObj; i += 1) {
+          offsets[i] = pdf.length;
+          pdf += `${i} 0 obj\n${objects[i]}\nendobj\n`;
+        }
+
+        const xrefOffset = pdf.length;
+        pdf += `xref\n0 ${maxObj + 1}\n`;
+        pdf += '0000000000 65535 f \n';
+        for (let i = 1; i <= maxObj; i += 1) {
+          pdf += `${String(offsets[i]).padStart(10, '0')} 00000 n \n`;
+        }
+        pdf += `trailer\n<< /Size ${maxObj + 1} /Root 1 0 R >>\nstartxref\n${xrefOffset}\n%%EOF`;
+
+        return new Blob([pdf], { type: 'application/pdf' });
+      }
+
+      function buildPageReportRows(rowNodes, type) {
+        const implemented = [];
+        const remaining = [];
+
+        rowNodes.forEach((row, index) => {
+          const checkbox = row.querySelector('input[data-track-checkbox="true"]');
+          const done = !!(checkbox && checkbox.checked);
+          const label = row.dataset.reportLabel || `${type} row ${index + 1}`;
+          const detail = row.dataset.reportDetail || '';
+          const entry = detail ? `${label} - ${detail}` : label;
+
+          if (done) {
+            implemented.push(entry);
+          } else {
+            remaining.push(entry);
+          }
+        });
+
+        return { implemented, remaining };
+      }
+
+      function buildPdfReportLines(userRows, adminRows) {
+        const userReport = buildPageReportRows(userRows, 'user');
+        const adminReport = buildPageReportRows(adminRows, 'admin');
+
+        const userDone = userReport.implemented.length;
+        const userRemain = userReport.remaining.length;
+        const adminDone = adminReport.implemented.length;
+        const adminRemain = adminReport.remaining.length;
+        const totalDone = userDone + adminDone;
+        const totalRemain = userRemain + adminRemain;
+        const totalAll = totalDone + totalRemain;
+
+        const lines = [];
+        const now = new Date();
+
+        lines.push('Castle Events - Implementation Tracking Report');
+        lines.push(`Generated: ${toAsciiText(now.toLocaleString())}`);
+        lines.push('');
+        lines.push('Summary');
+        lines.push(`- User pages: implemented ${userDone}/${userDone + userRemain}, remaining ${userRemain}`);
+        lines.push(`- Admin pages/actions: implemented ${adminDone}/${adminDone + adminRemain}, remaining ${adminRemain}`);
+        lines.push(`- Overall: implemented ${totalDone}/${totalAll}, remaining ${totalRemain}`);
+        lines.push('');
+
+        lines.push('USER PAGES - IMPLEMENTED');
+        if (!userReport.implemented.length) {
+          lines.push('- None');
+        } else {
+          userReport.implemented.forEach((item, idx) => {
+            lines.push(...wrapText(`${idx + 1}. ${item}`, 98));
+          });
+        }
+        lines.push('');
+
+        lines.push('USER PAGES - REMAINING');
+        if (!userReport.remaining.length) {
+          lines.push('- None');
+        } else {
+          userReport.remaining.forEach((item, idx) => {
+            lines.push(...wrapText(`${idx + 1}. ${item}`, 98));
+          });
+        }
+        lines.push('');
+
+        lines.push('ADMIN PAGES/ACTIONS - IMPLEMENTED');
+        if (!adminReport.implemented.length) {
+          lines.push('- None');
+        } else {
+          adminReport.implemented.forEach((item, idx) => {
+            lines.push(...wrapText(`${idx + 1}. ${item}`, 98));
+          });
+        }
+        lines.push('');
+
+        lines.push('ADMIN PAGES/ACTIONS - REMAINING');
+        if (!adminReport.remaining.length) {
+          lines.push('- None');
+        } else {
+          adminReport.remaining.forEach((item, idx) => {
+            lines.push(...wrapText(`${idx + 1}. ${item}`, 98));
+          });
+        }
+
+        return lines;
+      }
+
+      function downloadImplementationPdf(userRows, adminRows) {
+        const lines = buildPdfReportLines(userRows, adminRows);
+        const pdfBlob = createSimplePdf(lines);
+        const stamp = new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-');
+        const fileName = `castle-events-implementation-report-${stamp}.pdf`;
+
+        const url = URL.createObjectURL(pdfBlob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = fileName;
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1500);
+      }
+
+      function assignTrackKeys(tbody, scope, keyBuilder) {
+        if (!tbody) return [];
+        const rows = Array.from(tbody.querySelectorAll('tr'));
+
+        rows.forEach((row, index) => {
+          const rawKey = keyBuilder(row, index) || `${scope}-row-${index + 1}`;
+          row.dataset.trackKey = normalizeKey(`${scope}:${rawKey}`);
+        });
+
+        return rows;
+      }
+
+      function injectSerialColumn(tbody) {
+        if (!tbody) return [];
+        const rows = Array.from(tbody.querySelectorAll('tr'));
+
+        rows.forEach((row, index) => {
+          let serialCell = row.querySelector('td[data-serial="true"]');
+          if (!serialCell) {
+            serialCell = document.createElement('td');
+            serialCell.setAttribute('data-serial', 'true');
+            row.insertBefore(serialCell, row.firstChild);
+          }
+          serialCell.textContent = index + 1;
+        });
+
+        return rows;
+      }
+
+      function injectTrackColumn(tbody) {
+        if (!tbody) return [];
+        const rows = Array.from(tbody.querySelectorAll('tr'));
+
+        rows.forEach((row) => {
+          let trackCell = row.querySelector('td[data-track="true"]');
+          if (!trackCell) {
+            trackCell = document.createElement('td');
+            trackCell.setAttribute('data-track', 'true');
+            trackCell.className = 'track-cell';
+
+            const serialCell = row.querySelector('td[data-serial="true"]');
+            if (serialCell && serialCell.nextSibling) {
+              row.insertBefore(trackCell, serialCell.nextSibling);
+            } else if (serialCell) {
+              row.appendChild(trackCell);
+            } else {
+              row.insertBefore(trackCell, row.firstChild);
+            }
+          }
+
+          let checkbox = trackCell.querySelector('input[data-track-checkbox="true"]');
+          if (!checkbox) {
+            checkbox = document.createElement('input');
+            checkbox.type = 'checkbox';
+            checkbox.className = 'track-input';
+            checkbox.title = 'Mark as implemented in new site';
+            checkbox.setAttribute('data-track-checkbox', 'true');
+            trackCell.appendChild(checkbox);
+          }
+
+          const key = row.dataset.trackKey || '';
+          checkbox.dataset.trackKey = key;
+          checkbox.checked = key ? readTracked(key) : false;
+        });
+
+        return rows;
+      }
+
+      function renumberVisible(rows) {
+        let current = 0;
+        rows.forEach((row) => {
+          if (row.style.display === 'none') return;
+          current += 1;
+          const serialCell = row.querySelector('td[data-serial="true"]');
+          if (serialCell) serialCell.textContent = current;
+        });
+      }
+
+      function updateTrackedCount(rows, doneEl, totalEl) {
+        if (!doneEl || !totalEl) return;
+
+        const total = rows.length;
+        const done = rows.reduce((sum, row) => {
+          const checkbox = row.querySelector('input[data-track-checkbox="true"]');
+          return sum + (checkbox && checkbox.checked ? 1 : 0);
+        }, 0);
+
+        doneEl.textContent = done;
+        totalEl.textContent = total;
+      }
+
+      function bindTracking(tbody, rows, doneEl, totalEl) {
+        if (!tbody) return;
+
+        updateTrackedCount(rows, doneEl, totalEl);
+
+        tbody.addEventListener('change', (event) => {
+          const target = event.target;
+          if (!target || !target.matches('input[data-track-checkbox="true"]')) return;
+
+          const key = target.dataset.trackKey || '';
+          if (key) writeTracked(key, target.checked);
+          updateTrackedCount(rows, doneEl, totalEl);
+        });
+      }
+
+      const userBody = document.getElementById('userTableBody');
+      const userRows = assignTrackKeys(userBody, 'user', (row, index) => {
+        const template = row.querySelector('td:nth-child(1) code');
+        const routeCell = row.querySelector('td:nth-child(2)');
+        const handler = row.querySelector('td:nth-child(3) code');
+        const templateText = template ? template.textContent : `user-row-${index + 1}`;
+        const routeText = routeCell ? compactText(routeCell.textContent) : '';
+        const handlerText = handler ? handler.textContent : '';
+        row.dataset.reportLabel = templateText;
+        row.dataset.reportDetail = [routeText, handlerText].filter(Boolean).join(' | ');
+        return `${templateText}|${handlerText}`;
+      });
+      injectSerialColumn(userBody);
+      injectTrackColumn(userBody);
+
+      const adminModuleBody = document.getElementById('adminModuleBody');
+      injectSerialColumn(adminModuleBody);
+
+      const input = document.getElementById('adminSearch');
+      const body = document.getElementById('adminTableBody');
+      const rows = assignTrackKeys(body, 'admin', (row, index) => {
+        const url = row.querySelector('td:nth-child(1) code');
+        const method = row.querySelector('td:nth-child(2) code');
+        const template = row.querySelector('td:nth-child(3) code');
+        const moduleCell = row.querySelector('td:nth-child(4)');
+        const urlText = url ? url.textContent : `admin-row-${index + 1}`;
+        const methodText = method ? method.textContent : '';
+        const templateText = template ? template.textContent : '';
+        const moduleText = moduleCell ? compactText(moduleCell.textContent) : '';
+        row.dataset.reportLabel = urlText;
+        row.dataset.reportDetail = [methodText, templateText, moduleText].filter(Boolean).join(' | ');
+        return `${urlText}|${methodText}`;
+      });
+      injectSerialColumn(body);
+      injectTrackColumn(body);
+
+      const totalEl = document.getElementById('adminTotalCount');
+      const visibleEl = document.getElementById('adminVisibleCount');
+      const userDoneEl = document.getElementById('userImplementedCount');
+      const userTotalEl = document.getElementById('userTotalCount');
+      const adminDoneEl = document.getElementById('adminImplementedCount');
+      const adminTotalTrackEl = document.getElementById('adminImplementedTotalCount');
+      const downloadPdfBtn = document.getElementById('downloadPdfBtn');
+
+      bindTracking(userBody, userRows, userDoneEl, userTotalEl);
+      bindTracking(body, rows, adminDoneEl, adminTotalTrackEl);
+
+      totalEl.textContent = rows.length;
+
+      function applyFilter() {
+        const q = input.value.trim().toLowerCase();
+        let visible = 0;
+
+        rows.forEach((row) => {
+          const text = row.textContent.toLowerCase();
+          const match = !q || text.includes(q);
+          row.style.display = match ? '' : 'none';
+          if (match) visible += 1;
+        });
+
+        visibleEl.textContent = visible;
+        renumberVisible(rows);
+      }
+
+      input.addEventListener('input', applyFilter);
+      if (downloadPdfBtn) {
+        downloadPdfBtn.addEventListener('click', () => downloadImplementationPdf(userRows, rows));
+      }
+      applyFilter();
+    })();
+  </script>
+</body>
+</html>
